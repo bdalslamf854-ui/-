@@ -1,19 +1,15 @@
 ; Engine configuration file.
-; Godot 4 project for the mobile-friendly driving prototype.
 config_version=5
 
 [application]
-
 config/name="Realistic Drive"
 run/main_scene="res://scenes/main.tscn"
 
 [display]
-
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 
 [rendering]
-
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"

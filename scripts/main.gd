@@ -1,6 +1,5 @@
 extends Node3D
 
-# A self-contained, asset-free Godot 4 driving prototype.
 const ROAD_LENGTH := 1000.0
 const MAX_FORWARD_SPEED := 42.0
 const MAX_REVERSE_SPEED := 12.0
@@ -29,7 +28,7 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	if camera != null and car != null:
-		var target := car.global_position + Vector3(0.0, 4.2, 10.5)
+		var target: Vector3 = car.global_position + Vector3(0.0, 4.2, 10.5)
 		camera.global_position = camera.global_position.lerp(target, min(delta * 4.0, 1.0))
 		camera.look_at(car.global_position + Vector3(0.0, 0.8, 0.0), Vector3.UP)
 
@@ -79,10 +78,10 @@ func _build_world() -> void:
 
 	_make_box(self, "Asphalt", Vector3(16.0, 0.08, ROAD_LENGTH), Vector3(0.0, 0.015, 0.0), Color(0.12, 0.13, 0.15))
 	_make_box(self, "Center line", Vector3(0.16, 0.025, ROAD_LENGTH), Vector3(0.0, 0.07, 0.0), Color(0.95, 0.83, 0.35))
-	for side in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
 		_make_box(self, "Road edge", Vector3(0.12, 0.03, ROAD_LENGTH), Vector3(side * 7.35, 0.075, 0.0), Color(0.92, 0.92, 0.88))
 		for index in range(25):
-			var z := -460.0 + float(index) * 38.0
+			var z: float = -460.0 + float(index) * 38.0
 			_make_box(self, "Lane dash", Vector3(0.12, 0.025, 12.0), Vector3(side * 3.7, 0.075, z), Color(0.87, 0.87, 0.82))
 
 	_build_scenery()
@@ -91,14 +90,14 @@ func _build_scenery() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 92341
 	for index in range(36):
-		var z := -460.0 + float(index) * 27.0
-		for side in [-1.0, 1.0]:
-			var x := side * rng.randf_range(14.0, 23.0)
-			var height := rng.randf_range(5.0, 16.0)
-			var width := rng.randf_range(4.0, 8.0)
+		var z: float = -460.0 + float(index) * 27.0
+		for side: float in [-1.0, 1.0]:
+			var x: float = side * rng.randf_range(14.0, 23.0)
+			var height: float = rng.randf_range(5.0, 16.0)
+			var width: float = rng.randf_range(4.0, 8.0)
 			var building_color := Color(rng.randf_range(0.30, 0.58), rng.randf_range(0.32, 0.57), rng.randf_range(0.35, 0.62))
 			_make_box(self, "Roadside building", Vector3(width, height, rng.randf_range(7.0, 13.0)), Vector3(x, height * 0.5 - 0.05, z), building_color)
-			var tree_x := side * rng.randf_range(10.0, 13.0)
+			var tree_x: float = side * rng.randf_range(10.0, 13.0)
 			_make_box(self, "Tree trunk", Vector3(0.45, 2.2, 0.45), Vector3(tree_x, 1.1, z + 8.0), Color(0.28, 0.17, 0.09))
 			_make_box(self, "Tree crown", Vector3(2.4, 3.0, 2.4), Vector3(tree_x, 3.2, z + 8.0), Color(0.12, 0.34, 0.15))
 
@@ -119,10 +118,10 @@ func _build_car() -> void:
 	_make_box(car, "Cabin", Vector3(1.48, 0.7, 1.9), Vector3(0.0, 0.58, 0.15), Color(0.12, 0.20, 0.25))
 	_make_box(car, "Hood", Vector3(1.72, 0.18, 1.05), Vector3(0.0, 0.3, -1.32), Color(0.82, 0.10, 0.055))
 	_make_box(car, "Front bumper", Vector3(1.9, 0.2, 0.18), Vector3(0.0, -0.13, -2.02), Color(0.08, 0.08, 0.09))
-	for side in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
 		_make_box(car, "Headlight", Vector3(0.38, 0.16, 0.06), Vector3(side * 0.62, 0.03, -2.04), Color(1.0, 0.91, 0.66))
 		_make_box(car, "Tail light", Vector3(0.4, 0.16, 0.06), Vector3(side * 0.62, 0.03, 2.04), Color(0.8, 0.025, 0.02))
-		for axle_z in [-1.3, 1.35]:
+		for axle_z: float in [-1.3, 1.35]:
 			var wheel_pivot := Node3D.new()
 			wheel_pivot.position = Vector3(side * 0.98, -0.34, axle_z)
 			car.add_child(wheel_pivot)
@@ -178,7 +177,6 @@ func _add_control_button(layer: CanvasLayer, caption: String, action: String, pr
 	button.set_anchors_preset(preset)
 	button.position = offset
 	button.size = button_size
-	button.add_theme_font_size_override("font_size", 20)
 	layer.add_child(button)
 	button.button_down.connect(func(): _set_touch_action(action, true))
 	button.button_up.connect(func(): _set_touch_action(action, false))
@@ -191,11 +189,11 @@ func _action_pressed(action: String) -> bool:
 	return Input.is_action_pressed(action) or bool(touch_actions.get(action, false))
 
 func _drive(delta: float) -> void:
-	var throttle := float(_action_pressed("accelerate")) - float(_action_pressed("reverse"))
-	var steer := float(_action_pressed("steer_right")) - float(_action_pressed("steer_left"))
-	var horizontal_speed := Vector2(car.velocity.x, car.velocity.z).length()
-	var forward := -car.global_transform.basis.z
-	var signed_speed := car.velocity.dot(forward)
+	var throttle: float = float(_action_pressed("accelerate")) - float(_action_pressed("reverse"))
+	var steer: float = float(_action_pressed("steer_right")) - float(_action_pressed("steer_left"))
+	var horizontal_speed: float = Vector2(car.velocity.x, car.velocity.z).length()
+	var forward: Vector3 = -car.global_transform.basis.z
+	var signed_speed: float = car.velocity.dot(forward)
 
 	if throttle > 0.0 and signed_speed < MAX_FORWARD_SPEED:
 		car.velocity += forward * 17.0 * throttle * delta
@@ -205,18 +203,18 @@ func _drive(delta: float) -> void:
 	if _action_pressed("reverse") and signed_speed > 0.5:
 		car.velocity = car.velocity.move_toward(Vector3(0.0, car.velocity.y, 0.0), 24.0 * delta)
 	elif throttle == 0.0:
-		var drag := 2.3 if _action_pressed("handbrake") else 0.85
-		var horizontal := Vector3(car.velocity.x, 0.0, car.velocity.z).move_toward(Vector3.ZERO, drag * delta)
+		var drag: float = 2.3 if _action_pressed("handbrake") else 0.85
+		var horizontal: Vector3 = Vector3(car.velocity.x, 0.0, car.velocity.z).move_toward(Vector3.ZERO, drag * delta)
 		car.velocity.x = horizontal.x
 		car.velocity.z = horizontal.z
 
-	var grip := 3.2 if _action_pressed("handbrake") else 10.0
-	var side_velocity := car.velocity - forward * car.velocity.dot(forward) - Vector3(0.0, car.velocity.y, 0.0)
+	var grip: float = 3.2 if _action_pressed("handbrake") else 10.0
+	var side_velocity: Vector3 = car.velocity - forward * car.velocity.dot(forward) - Vector3(0.0, car.velocity.y, 0.0)
 	car.velocity -= side_velocity * min(grip * delta, 1.0)
 
 	if horizontal_speed > 0.4:
-		var direction_sign := 1.0 if signed_speed >= 0.0 else -1.0
-		var steer_strength := clamp(horizontal_speed / 7.0, 0.15, 1.0)
+		var direction_sign: float = 1.0 if signed_speed >= 0.0 else -1.0
+		var steer_strength: float = clamp(horizontal_speed / 7.0, 0.15, 1.0)
 		car.rotate_y(-steer * 1.45 * steer_strength * direction_sign * delta)
 
 	if not car.is_on_floor():
@@ -226,19 +224,17 @@ func _drive(delta: float) -> void:
 	car.move_and_slide()
 
 func _update_wheels(delta: float) -> void:
-	var speed := Vector2(car.velocity.x, car.velocity.z).length()
+	var speed: float = Vector2(car.velocity.x, car.velocity.z).length()
 	for index in range(wheel_pivots.size()):
-		var wheel_pivot := wheel_pivots[index]
-		if index < 2:
-			wheel_pivot.rotation.y = -steering_value * 0.35
-		var wheel_mesh := wheel_pivot.get_child(0) as MeshInstance3D
+		var wheel_pivot: Node3D = wheel_pivots[index]
+		var wheel_mesh: MeshInstance3D = wheel_pivot.get_child(0) as MeshInstance3D
 		wheel_mesh.rotate_x(speed * delta * 0.9)
 	steering_value = float(_action_pressed("steer_right")) - float(_action_pressed("steer_left"))
 	for index in range(min(2, wheel_pivots.size())):
 		wheel_pivots[index].rotation.y = -steering_value * 0.35
 
 func _update_hud() -> void:
-	var speed_kmh := int(round(Vector2(car.velocity.x, car.velocity.z).length() * 3.6))
+	var speed_kmh: int = int(round(Vector2(car.velocity.x, car.velocity.z).length() * 3.6))
 	speed_label.text = "%03d km/h" % speed_kmh
 	gear_label.text = "R  عكس" if _action_pressed("reverse") and car.velocity.dot(-car.global_transform.basis.z) < 0.0 else "D  قيادة  •  WASD / الأسهم"
 
